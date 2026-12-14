@@ -27,6 +27,13 @@ Noise session to a VM, with an optional home-network tunnel. `main/main.c` is th
 point and `main/app.c` holds most of the logic. `components/muse` adds a
 avatar/voice/settings UI on boards with a display.
 
+In this fork (saxo2002AC, branch `board/es3c40p`) the spoken voice is ours:
+upstream Muse answers in text only, and the board's speech comes from
+`muse-voz`, a local TTS service on the Mac Mini (port 3024, LAN only, repo
+`saxo2002AC/muse-voz`). The board gets its URL and key over the serial console
+(`>tts_url=`, `>tts_key=`) and keeps them in NVS, never in this repo. Look
+there, not in the SDK, for anything about how the voice sounds.
+
 ## Prerequisites
 
 - **ESP-IDF v6.0.1**, installed and activated (`. $IDF_PATH/export.sh`) so
@@ -146,7 +153,7 @@ voice note that Muse answers in the app, and the dial sets the speaker volume
 
 ### Boards with the full UI, by hand
 
-`tools/muse/board.sh build|flash <s3|s3n|s3-216|aipi|box3|c6|c6-206|watcher|sticks3|plus2|cardputer-adv|stopwatch|cores3|core2|jc3248w535|lcd7|lcd128|vn183|ai-passport|echoear> [SERIAL|PORT]`
+`tools/muse/board.sh build|flash <s3|s3n|s3-216|aipi|box3|c6|c6-206|watcher|sticks3|plus2|cardputer-adv|stopwatch|cores3|core2|fnk0104b|es3c40p|jc3248w535|lcd7|lcd128|vn183|ai-passport|echoear> [SERIAL|PORT]`
 builds one board in `build-muse-<profile>/`, logs to
 `/tmp/muse_build_<board>.log`, and clears `managed_components/` before and
 after so it doesn't clash with other boards. When flashing, it finds the
@@ -338,7 +345,9 @@ python ../tools/muse/paced_esptool.py --chip esp32s3 -p PORT -b 115200 \
 
 `idf.py -p PORT monitor` (Ctrl-] to quit) resets the board and needs an
 interactive terminal. An agent without a TTY can do a read-only capture that
-doesn't reset the board:
+doesn't reset the board on most boards. The LCDWIKI ES3C40P is the exception
+(saxo2002AC fork): opening its serial port resets it, even read-only, so don't
+attach while someone is using it; capture a fresh boot instead.
 
 ```py
 import os, termios, time
